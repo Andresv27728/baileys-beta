@@ -5,6 +5,43 @@ const $Reader = $protobuf.Reader, $Writer = $protobuf.Writer, $util = $protobuf.
 
 const $root = $protobuf.roots["default"] || ($protobuf.roots["default"] = {});
 
+function longToString(value, unsigned) {
+	if (typeof value === "string") {
+		return value;
+	}
+	if (typeof value === "number") {
+		return String(value);
+	}
+	if (!$util.Long) {
+		return String(value);
+	}
+	const normalized = $util.Long.fromValue(value);
+	const prepared = unsigned && normalized && typeof normalized.toUnsigned === "function"
+		? normalized.toUnsigned()
+		: normalized;
+	return prepared.toString();
+}
+
+function longToNumber(value, unsigned) {
+	if (typeof value === "number") {
+		return value;
+	}
+	if (typeof value === "string") {
+		const numeric = Number(value);
+		return numeric;
+	}
+	if (!$util.Long) {
+		return Number(value);
+	}
+	const normalized = $util.Long.fromValue(value);
+	const prepared = unsigned && normalized && typeof normalized.toUnsigned === "function"
+		? normalized.toUnsigned()
+		: typeof normalized.toSigned === "function"
+			? normalized.toSigned()
+			: normalized;
+	return prepared.toNumber();
+}
+
 export const proto = $root.proto = (() => {
 
     const proto = {};
@@ -80471,6 +80508,7 @@ export const proto = $root.proto = (() => {
             ProtocolMessage.prototype.memberLabel = null;
             ProtocolMessage.prototype.aiMediaCollectionMessage = null;
             ProtocolMessage.prototype.afterReadDuration = null;
+            ProtocolMessage.prototype.chatThemeSetting = null;
 
             let $oneOfFields;
 
@@ -80630,6 +80668,12 @@ export const proto = $root.proto = (() => {
                 set: $util.oneOfSetter($oneOfFields)
             });
 
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ProtocolMessage.prototype, "_chatThemeSetting", {
+                get: $util.oneOfGetter($oneOfFields = ["chatThemeSetting"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
             ProtocolMessage.create = function create(properties) {
                 return new ProtocolMessage(properties);
             };
@@ -80689,6 +80733,8 @@ export const proto = $root.proto = (() => {
                     $root.proto.AIMediaCollectionMessage.encode(message.aiMediaCollectionMessage, writer.uint32(226).fork()).ldelim();
                 if (message.afterReadDuration != null && Object.hasOwnProperty.call(message, "afterReadDuration"))
                     writer.uint32(232).uint32(message.afterReadDuration);
+                if (message.chatThemeSetting != null && Object.hasOwnProperty.call(message, "chatThemeSetting"))
+                    $root.proto.Message.ChatThemeSetting.encode(message.chatThemeSetting, writer.uint32(242).fork()).ldelim();
                 return writer;
             };
 
@@ -80809,6 +80855,10 @@ export const proto = $root.proto = (() => {
                             message.afterReadDuration = reader.uint32();
                             break;
                         }
+                    case 30: {
+                            message.chatThemeSetting = $root.proto.Message.ChatThemeSetting.decode(reader, reader.uint32());
+                            break;
+                        }
                     default:
                         reader.skipType(tag & 7);
                         break;
@@ -80868,6 +80918,7 @@ export const proto = $root.proto = (() => {
                     case 30:
                     case 31:
                     case 32:
+                    case 34:
                         break;
                     }
                 }
@@ -81045,6 +81096,14 @@ export const proto = $root.proto = (() => {
                     if (!$util.isInteger(message.afterReadDuration))
                         return "afterReadDuration: integer expected";
                 }
+                if (message.chatThemeSetting != null && message.hasOwnProperty("chatThemeSetting")) {
+                    properties._chatThemeSetting = 1;
+                    {
+                        let error = $root.proto.Message.ChatThemeSetting.verify(message.chatThemeSetting);
+                        if (error)
+                            return "chatThemeSetting." + error;
+                    }
+                }
                 return null;
             };
 
@@ -81176,6 +81235,10 @@ export const proto = $root.proto = (() => {
                 case 32:
                     message.type = 32;
                     break;
+                case "CHAT_THEME_SETTING":
+                case 34:
+                    message.type = 34;
+                    break;
                 }
                 if (object.ephemeralExpiration != null)
                     message.ephemeralExpiration = object.ephemeralExpiration >>> 0;
@@ -81296,6 +81359,11 @@ export const proto = $root.proto = (() => {
                 }
                 if (object.afterReadDuration != null)
                     message.afterReadDuration = object.afterReadDuration >>> 0;
+                if (object.chatThemeSetting != null) {
+                    if (typeof object.chatThemeSetting !== "object")
+                        throw TypeError(".proto.Message.ProtocolMessage.chatThemeSetting: object expected");
+                    message.chatThemeSetting = $root.proto.Message.ChatThemeSetting.fromObject(object.chatThemeSetting);
+                }
                 return message;
             };
 
@@ -81439,6 +81507,11 @@ export const proto = $root.proto = (() => {
                     if (options.oneofs)
                         object._afterReadDuration = "afterReadDuration";
                 }
+                if (message.chatThemeSetting != null && message.hasOwnProperty("chatThemeSetting")) {
+                    object.chatThemeSetting = $root.proto.Message.ChatThemeSetting.toObject(message.chatThemeSetting, options);
+                    if (options.oneofs)
+                        object._chatThemeSetting = "chatThemeSetting";
+                }
                 return object;
             };
 
@@ -81483,10 +81556,1122 @@ export const proto = $root.proto = (() => {
                 values[valuesById[30] = "GROUP_MEMBER_LABEL_CHANGE"] = 30;
                 values[valuesById[31] = "AI_MEDIA_COLLECTION_MESSAGE"] = 31;
                 values[valuesById[32] = "MESSAGE_UNSCHEDULE"] = 32;
+                values[valuesById[34] = "CHAT_THEME_SETTING"] = 34;
                 return values;
             })();
 
             return ProtocolMessage;
+        })();
+
+        Message.ChatAnimatedWallpaper = (function() {
+
+            function ChatAnimatedWallpaper(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            ChatAnimatedWallpaper.prototype.animatedWallpaperId = null;
+            ChatAnimatedWallpaper.prototype.dimLevel = null;
+
+            let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatAnimatedWallpaper.prototype, "_animatedWallpaperId", {
+                get: $util.oneOfGetter($oneOfFields = ["animatedWallpaperId"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatAnimatedWallpaper.prototype, "_dimLevel", {
+                get: $util.oneOfGetter($oneOfFields = ["dimLevel"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            ChatAnimatedWallpaper.create = function create(properties) {
+                return new ChatAnimatedWallpaper(properties);
+            };
+
+            ChatAnimatedWallpaper.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.animatedWallpaperId != null && Object.hasOwnProperty.call(message, "animatedWallpaperId"))
+                    writer.uint32(10).string(message.animatedWallpaperId);
+                if (message.dimLevel != null && Object.hasOwnProperty.call(message, "dimLevel"))
+                    writer.uint32(21).float(message.dimLevel);
+                return writer;
+            };
+
+            ChatAnimatedWallpaper.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            ChatAnimatedWallpaper.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.proto.Message.ChatAnimatedWallpaper();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.animatedWallpaperId = reader.string();
+                            break;
+                        }
+                    case 2: {
+                            message.dimLevel = reader.float();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            ChatAnimatedWallpaper.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            ChatAnimatedWallpaper.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                let properties = {};
+                if (message.animatedWallpaperId != null && message.hasOwnProperty("animatedWallpaperId")) {
+                    properties._animatedWallpaperId = 1;
+                    if (!$util.isString(message.animatedWallpaperId))
+                        return "animatedWallpaperId: string expected";
+                }
+                if (message.dimLevel != null && message.hasOwnProperty("dimLevel")) {
+                    properties._dimLevel = 1;
+                    if (typeof message.dimLevel !== "number")
+                        return "dimLevel: number expected";
+                }
+                return null;
+            };
+
+            ChatAnimatedWallpaper.fromObject = function fromObject(object) {
+                if (object instanceof $root.proto.Message.ChatAnimatedWallpaper)
+                    return object;
+                let message = new $root.proto.Message.ChatAnimatedWallpaper();
+                if (object.animatedWallpaperId != null)
+                    message.animatedWallpaperId = String(object.animatedWallpaperId);
+                if (object.dimLevel != null)
+                    message.dimLevel = Number(object.dimLevel);
+                return message;
+            };
+
+            ChatAnimatedWallpaper.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (message.animatedWallpaperId != null && message.hasOwnProperty("animatedWallpaperId")) {
+                    object.animatedWallpaperId = message.animatedWallpaperId;
+                    if (options.oneofs)
+                        object._animatedWallpaperId = "animatedWallpaperId";
+                }
+                if (message.dimLevel != null && message.hasOwnProperty("dimLevel")) {
+                    object.dimLevel = options.json && !isFinite(message.dimLevel) ? String(message.dimLevel) : message.dimLevel;
+                    if (options.oneofs)
+                        object._dimLevel = "dimLevel";
+                }
+                return object;
+            };
+
+            ChatAnimatedWallpaper.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            ChatAnimatedWallpaper.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.ChatAnimatedWallpaper";
+            };
+
+            return ChatAnimatedWallpaper;
+        })();
+
+        Message.ChatStockImageWallpaper = (function() {
+
+            function ChatStockImageWallpaper(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            ChatStockImageWallpaper.prototype.stockImageId = null;
+            ChatStockImageWallpaper.prototype.dimLevel = null;
+
+            let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatStockImageWallpaper.prototype, "_stockImageId", {
+                get: $util.oneOfGetter($oneOfFields = ["stockImageId"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatStockImageWallpaper.prototype, "_dimLevel", {
+                get: $util.oneOfGetter($oneOfFields = ["dimLevel"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            ChatStockImageWallpaper.create = function create(properties) {
+                return new ChatStockImageWallpaper(properties);
+            };
+
+            ChatStockImageWallpaper.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.stockImageId != null && Object.hasOwnProperty.call(message, "stockImageId"))
+                    writer.uint32(10).string(message.stockImageId);
+                if (message.dimLevel != null && Object.hasOwnProperty.call(message, "dimLevel"))
+                    writer.uint32(21).float(message.dimLevel);
+                return writer;
+            };
+
+            ChatStockImageWallpaper.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            ChatStockImageWallpaper.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.proto.Message.ChatStockImageWallpaper();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.stockImageId = reader.string();
+                            break;
+                        }
+                    case 2: {
+                            message.dimLevel = reader.float();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            ChatStockImageWallpaper.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            ChatStockImageWallpaper.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                let properties = {};
+                if (message.stockImageId != null && message.hasOwnProperty("stockImageId")) {
+                    properties._stockImageId = 1;
+                    if (!$util.isString(message.stockImageId))
+                        return "stockImageId: string expected";
+                }
+                if (message.dimLevel != null && message.hasOwnProperty("dimLevel")) {
+                    properties._dimLevel = 1;
+                    if (typeof message.dimLevel !== "number")
+                        return "dimLevel: number expected";
+                }
+                return null;
+            };
+
+            ChatStockImageWallpaper.fromObject = function fromObject(object) {
+                if (object instanceof $root.proto.Message.ChatStockImageWallpaper)
+                    return object;
+                let message = new $root.proto.Message.ChatStockImageWallpaper();
+                if (object.stockImageId != null)
+                    message.stockImageId = String(object.stockImageId);
+                if (object.dimLevel != null)
+                    message.dimLevel = Number(object.dimLevel);
+                return message;
+            };
+
+            ChatStockImageWallpaper.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (message.stockImageId != null && message.hasOwnProperty("stockImageId")) {
+                    object.stockImageId = message.stockImageId;
+                    if (options.oneofs)
+                        object._stockImageId = "stockImageId";
+                }
+                if (message.dimLevel != null && message.hasOwnProperty("dimLevel")) {
+                    object.dimLevel = options.json && !isFinite(message.dimLevel) ? String(message.dimLevel) : message.dimLevel;
+                    if (options.oneofs)
+                        object._dimLevel = "dimLevel";
+                }
+                return object;
+            };
+
+            ChatStockImageWallpaper.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            ChatStockImageWallpaper.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.ChatStockImageWallpaper";
+            };
+
+            return ChatStockImageWallpaper;
+        })();
+
+        Message.ChatSolidColorWallpaper = (function() {
+
+            function ChatSolidColorWallpaper(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            ChatSolidColorWallpaper.prototype.backgroundLightArgb = null;
+            ChatSolidColorWallpaper.prototype.backgroundDarkArgb = null;
+            ChatSolidColorWallpaper.prototype.isDoodleEnabled = null;
+            ChatSolidColorWallpaper.prototype.doodleLightArgb = null;
+            ChatSolidColorWallpaper.prototype.doodleDarkArgb = null;
+
+            let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatSolidColorWallpaper.prototype, "_backgroundLightArgb", {
+                get: $util.oneOfGetter($oneOfFields = ["backgroundLightArgb"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatSolidColorWallpaper.prototype, "_backgroundDarkArgb", {
+                get: $util.oneOfGetter($oneOfFields = ["backgroundDarkArgb"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatSolidColorWallpaper.prototype, "_isDoodleEnabled", {
+                get: $util.oneOfGetter($oneOfFields = ["isDoodleEnabled"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatSolidColorWallpaper.prototype, "_doodleLightArgb", {
+                get: $util.oneOfGetter($oneOfFields = ["doodleLightArgb"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatSolidColorWallpaper.prototype, "_doodleDarkArgb", {
+                get: $util.oneOfGetter($oneOfFields = ["doodleDarkArgb"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            ChatSolidColorWallpaper.create = function create(properties) {
+                return new ChatSolidColorWallpaper(properties);
+            };
+
+            ChatSolidColorWallpaper.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.backgroundLightArgb != null && Object.hasOwnProperty.call(message, "backgroundLightArgb"))
+                    writer.uint32(13).fixed32(message.backgroundLightArgb);
+                if (message.backgroundDarkArgb != null && Object.hasOwnProperty.call(message, "backgroundDarkArgb"))
+                    writer.uint32(21).fixed32(message.backgroundDarkArgb);
+                if (message.isDoodleEnabled != null && Object.hasOwnProperty.call(message, "isDoodleEnabled"))
+                    writer.uint32(24).bool(message.isDoodleEnabled);
+                if (message.doodleLightArgb != null && Object.hasOwnProperty.call(message, "doodleLightArgb"))
+                    writer.uint32(37).fixed32(message.doodleLightArgb);
+                if (message.doodleDarkArgb != null && Object.hasOwnProperty.call(message, "doodleDarkArgb"))
+                    writer.uint32(45).fixed32(message.doodleDarkArgb);
+                return writer;
+            };
+
+            ChatSolidColorWallpaper.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            ChatSolidColorWallpaper.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.proto.Message.ChatSolidColorWallpaper();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.backgroundLightArgb = reader.fixed32();
+                            break;
+                        }
+                    case 2: {
+                            message.backgroundDarkArgb = reader.fixed32();
+                            break;
+                        }
+                    case 3: {
+                            message.isDoodleEnabled = reader.bool();
+                            break;
+                        }
+                    case 4: {
+                            message.doodleLightArgb = reader.fixed32();
+                            break;
+                        }
+                    case 5: {
+                            message.doodleDarkArgb = reader.fixed32();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            ChatSolidColorWallpaper.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            ChatSolidColorWallpaper.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                let properties = {};
+                if (message.backgroundLightArgb != null && message.hasOwnProperty("backgroundLightArgb")) {
+                    properties._backgroundLightArgb = 1;
+                    if (!$util.isInteger(message.backgroundLightArgb))
+                        return "backgroundLightArgb: integer expected";
+                }
+                if (message.backgroundDarkArgb != null && message.hasOwnProperty("backgroundDarkArgb")) {
+                    properties._backgroundDarkArgb = 1;
+                    if (!$util.isInteger(message.backgroundDarkArgb))
+                        return "backgroundDarkArgb: integer expected";
+                }
+                if (message.isDoodleEnabled != null && message.hasOwnProperty("isDoodleEnabled")) {
+                    properties._isDoodleEnabled = 1;
+                    if (typeof message.isDoodleEnabled !== "boolean")
+                        return "isDoodleEnabled: boolean expected";
+                }
+                if (message.doodleLightArgb != null && message.hasOwnProperty("doodleLightArgb")) {
+                    properties._doodleLightArgb = 1;
+                    if (!$util.isInteger(message.doodleLightArgb))
+                        return "doodleLightArgb: integer expected";
+                }
+                if (message.doodleDarkArgb != null && message.hasOwnProperty("doodleDarkArgb")) {
+                    properties._doodleDarkArgb = 1;
+                    if (!$util.isInteger(message.doodleDarkArgb))
+                        return "doodleDarkArgb: integer expected";
+                }
+                return null;
+            };
+
+            ChatSolidColorWallpaper.fromObject = function fromObject(object) {
+                if (object instanceof $root.proto.Message.ChatSolidColorWallpaper)
+                    return object;
+                let message = new $root.proto.Message.ChatSolidColorWallpaper();
+                if (object.backgroundLightArgb != null)
+                    message.backgroundLightArgb = object.backgroundLightArgb >>> 0;
+                if (object.backgroundDarkArgb != null)
+                    message.backgroundDarkArgb = object.backgroundDarkArgb >>> 0;
+                if (object.isDoodleEnabled != null)
+                    message.isDoodleEnabled = Boolean(object.isDoodleEnabled);
+                if (object.doodleLightArgb != null)
+                    message.doodleLightArgb = object.doodleLightArgb >>> 0;
+                if (object.doodleDarkArgb != null)
+                    message.doodleDarkArgb = object.doodleDarkArgb >>> 0;
+                return message;
+            };
+
+            ChatSolidColorWallpaper.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (message.backgroundLightArgb != null && message.hasOwnProperty("backgroundLightArgb")) {
+                    object.backgroundLightArgb = message.backgroundLightArgb;
+                    if (options.oneofs)
+                        object._backgroundLightArgb = "backgroundLightArgb";
+                }
+                if (message.backgroundDarkArgb != null && message.hasOwnProperty("backgroundDarkArgb")) {
+                    object.backgroundDarkArgb = message.backgroundDarkArgb;
+                    if (options.oneofs)
+                        object._backgroundDarkArgb = "backgroundDarkArgb";
+                }
+                if (message.isDoodleEnabled != null && message.hasOwnProperty("isDoodleEnabled")) {
+                    object.isDoodleEnabled = message.isDoodleEnabled;
+                    if (options.oneofs)
+                        object._isDoodleEnabled = "isDoodleEnabled";
+                }
+                if (message.doodleLightArgb != null && message.hasOwnProperty("doodleLightArgb")) {
+                    object.doodleLightArgb = message.doodleLightArgb;
+                    if (options.oneofs)
+                        object._doodleLightArgb = "doodleLightArgb";
+                }
+                if (message.doodleDarkArgb != null && message.hasOwnProperty("doodleDarkArgb")) {
+                    object.doodleDarkArgb = message.doodleDarkArgb;
+                    if (options.oneofs)
+                        object._doodleDarkArgb = "doodleDarkArgb";
+                }
+                return object;
+            };
+
+            ChatSolidColorWallpaper.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            ChatSolidColorWallpaper.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.ChatSolidColorWallpaper";
+            };
+
+            return ChatSolidColorWallpaper;
+        })();
+
+        Message.ChatDefaultWallpaper = (function() {
+
+            function ChatDefaultWallpaper(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            ChatDefaultWallpaper.prototype.isDoodleEnabled = null;
+
+            let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatDefaultWallpaper.prototype, "_isDoodleEnabled", {
+                get: $util.oneOfGetter($oneOfFields = ["isDoodleEnabled"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            ChatDefaultWallpaper.create = function create(properties) {
+                return new ChatDefaultWallpaper(properties);
+            };
+
+            ChatDefaultWallpaper.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.isDoodleEnabled != null && Object.hasOwnProperty.call(message, "isDoodleEnabled"))
+                    writer.uint32(8).bool(message.isDoodleEnabled);
+                return writer;
+            };
+
+            ChatDefaultWallpaper.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            ChatDefaultWallpaper.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.proto.Message.ChatDefaultWallpaper();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.isDoodleEnabled = reader.bool();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            ChatDefaultWallpaper.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            ChatDefaultWallpaper.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                let properties = {};
+                if (message.isDoodleEnabled != null && message.hasOwnProperty("isDoodleEnabled")) {
+                    properties._isDoodleEnabled = 1;
+                    if (typeof message.isDoodleEnabled !== "boolean")
+                        return "isDoodleEnabled: boolean expected";
+                }
+                return null;
+            };
+
+            ChatDefaultWallpaper.fromObject = function fromObject(object) {
+                if (object instanceof $root.proto.Message.ChatDefaultWallpaper)
+                    return object;
+                let message = new $root.proto.Message.ChatDefaultWallpaper();
+                if (object.isDoodleEnabled != null)
+                    message.isDoodleEnabled = Boolean(object.isDoodleEnabled);
+                return message;
+            };
+
+            ChatDefaultWallpaper.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (message.isDoodleEnabled != null && message.hasOwnProperty("isDoodleEnabled")) {
+                    object.isDoodleEnabled = message.isDoodleEnabled;
+                    if (options.oneofs)
+                        object._isDoodleEnabled = "isDoodleEnabled";
+                }
+                return object;
+            };
+
+            ChatDefaultWallpaper.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            ChatDefaultWallpaper.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.ChatDefaultWallpaper";
+            };
+
+            return ChatDefaultWallpaper;
+        })();
+
+        Message.ChatCustomImageWallpaper = (function() {
+
+            function ChatCustomImageWallpaper(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            ChatCustomImageWallpaper.prototype.directPath = null;
+            ChatCustomImageWallpaper.prototype.mediaKey = null;
+            ChatCustomImageWallpaper.prototype.fileEncSha256 = null;
+            ChatCustomImageWallpaper.prototype.fileSha256 = null;
+            ChatCustomImageWallpaper.prototype.dimLevel = null;
+
+            let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatCustomImageWallpaper.prototype, "_directPath", {
+                get: $util.oneOfGetter($oneOfFields = ["directPath"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatCustomImageWallpaper.prototype, "_mediaKey", {
+                get: $util.oneOfGetter($oneOfFields = ["mediaKey"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatCustomImageWallpaper.prototype, "_fileEncSha256", {
+                get: $util.oneOfGetter($oneOfFields = ["fileEncSha256"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatCustomImageWallpaper.prototype, "_fileSha256", {
+                get: $util.oneOfGetter($oneOfFields = ["fileSha256"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatCustomImageWallpaper.prototype, "_dimLevel", {
+                get: $util.oneOfGetter($oneOfFields = ["dimLevel"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            ChatCustomImageWallpaper.create = function create(properties) {
+                return new ChatCustomImageWallpaper(properties);
+            };
+
+            ChatCustomImageWallpaper.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.directPath != null && Object.hasOwnProperty.call(message, "directPath"))
+                    writer.uint32(10).string(message.directPath);
+                if (message.mediaKey != null && Object.hasOwnProperty.call(message, "mediaKey"))
+                    writer.uint32(18).bytes(message.mediaKey);
+                if (message.fileEncSha256 != null && Object.hasOwnProperty.call(message, "fileEncSha256"))
+                    writer.uint32(26).bytes(message.fileEncSha256);
+                if (message.fileSha256 != null && Object.hasOwnProperty.call(message, "fileSha256"))
+                    writer.uint32(34).bytes(message.fileSha256);
+                if (message.dimLevel != null && Object.hasOwnProperty.call(message, "dimLevel"))
+                    writer.uint32(45).float(message.dimLevel);
+                return writer;
+            };
+
+            ChatCustomImageWallpaper.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            ChatCustomImageWallpaper.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.proto.Message.ChatCustomImageWallpaper();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.directPath = reader.string();
+                            break;
+                        }
+                    case 2: {
+                            message.mediaKey = reader.bytes();
+                            break;
+                        }
+                    case 3: {
+                            message.fileEncSha256 = reader.bytes();
+                            break;
+                        }
+                    case 4: {
+                            message.fileSha256 = reader.bytes();
+                            break;
+                        }
+                    case 5: {
+                            message.dimLevel = reader.float();
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            ChatCustomImageWallpaper.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            ChatCustomImageWallpaper.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                let properties = {};
+                if (message.directPath != null && message.hasOwnProperty("directPath")) {
+                    properties._directPath = 1;
+                    if (!$util.isString(message.directPath))
+                        return "directPath: string expected";
+                }
+                if (message.mediaKey != null && message.hasOwnProperty("mediaKey")) {
+                    properties._mediaKey = 1;
+                    if (!(message.mediaKey && typeof message.mediaKey.length === "number" || $util.isString(message.mediaKey)))
+                        return "mediaKey: buffer expected";
+                }
+                if (message.fileEncSha256 != null && message.hasOwnProperty("fileEncSha256")) {
+                    properties._fileEncSha256 = 1;
+                    if (!(message.fileEncSha256 && typeof message.fileEncSha256.length === "number" || $util.isString(message.fileEncSha256)))
+                        return "fileEncSha256: buffer expected";
+                }
+                if (message.fileSha256 != null && message.hasOwnProperty("fileSha256")) {
+                    properties._fileSha256 = 1;
+                    if (!(message.fileSha256 && typeof message.fileSha256.length === "number" || $util.isString(message.fileSha256)))
+                        return "fileSha256: buffer expected";
+                }
+                if (message.dimLevel != null && message.hasOwnProperty("dimLevel")) {
+                    properties._dimLevel = 1;
+                    if (typeof message.dimLevel !== "number")
+                        return "dimLevel: number expected";
+                }
+                return null;
+            };
+
+            ChatCustomImageWallpaper.fromObject = function fromObject(object) {
+                if (object instanceof $root.proto.Message.ChatCustomImageWallpaper)
+                    return object;
+                let message = new $root.proto.Message.ChatCustomImageWallpaper();
+                if (object.directPath != null)
+                    message.directPath = String(object.directPath);
+                if (object.mediaKey != null)
+                    if (typeof object.mediaKey === "string")
+                        $util.base64.decode(object.mediaKey, message.mediaKey = $util.newBuffer($util.base64.length(object.mediaKey)), 0);
+                    else if (object.mediaKey.length >= 0)
+                        message.mediaKey = object.mediaKey;
+                if (object.fileEncSha256 != null)
+                    if (typeof object.fileEncSha256 === "string")
+                        $util.base64.decode(object.fileEncSha256, message.fileEncSha256 = $util.newBuffer($util.base64.length(object.fileEncSha256)), 0);
+                    else if (object.fileEncSha256.length >= 0)
+                        message.fileEncSha256 = object.fileEncSha256;
+                if (object.fileSha256 != null)
+                    if (typeof object.fileSha256 === "string")
+                        $util.base64.decode(object.fileSha256, message.fileSha256 = $util.newBuffer($util.base64.length(object.fileSha256)), 0);
+                    else if (object.fileSha256.length >= 0)
+                        message.fileSha256 = object.fileSha256;
+                if (object.dimLevel != null)
+                    message.dimLevel = Number(object.dimLevel);
+                return message;
+            };
+
+            ChatCustomImageWallpaper.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (message.directPath != null && message.hasOwnProperty("directPath")) {
+                    object.directPath = message.directPath;
+                    if (options.oneofs)
+                        object._directPath = "directPath";
+                }
+                if (message.mediaKey != null && message.hasOwnProperty("mediaKey")) {
+                    object.mediaKey = options.bytes === String ? $util.base64.encode(message.mediaKey, 0, message.mediaKey.length) : options.bytes === Array ? Array.prototype.slice.call(message.mediaKey) : message.mediaKey;
+                    if (options.oneofs)
+                        object._mediaKey = "mediaKey";
+                }
+                if (message.fileEncSha256 != null && message.hasOwnProperty("fileEncSha256")) {
+                    object.fileEncSha256 = options.bytes === String ? $util.base64.encode(message.fileEncSha256, 0, message.fileEncSha256.length) : options.bytes === Array ? Array.prototype.slice.call(message.fileEncSha256) : message.fileEncSha256;
+                    if (options.oneofs)
+                        object._fileEncSha256 = "fileEncSha256";
+                }
+                if (message.fileSha256 != null && message.hasOwnProperty("fileSha256")) {
+                    object.fileSha256 = options.bytes === String ? $util.base64.encode(message.fileSha256, 0, message.fileSha256.length) : options.bytes === Array ? Array.prototype.slice.call(message.fileSha256) : message.fileSha256;
+                    if (options.oneofs)
+                        object._fileSha256 = "fileSha256";
+                }
+                if (message.dimLevel != null && message.hasOwnProperty("dimLevel")) {
+                    object.dimLevel = options.json && !isFinite(message.dimLevel) ? String(message.dimLevel) : message.dimLevel;
+                    if (options.oneofs)
+                        object._dimLevel = "dimLevel";
+                }
+                return object;
+            };
+
+            ChatCustomImageWallpaper.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            ChatCustomImageWallpaper.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.ChatCustomImageWallpaper";
+            };
+
+            return ChatCustomImageWallpaper;
+        })();
+
+        Message.ChatThemeSetting = (function() {
+
+            function ChatThemeSetting(properties) {
+                if (properties)
+                    for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                        if (properties[keys[i]] != null)
+                            this[keys[i]] = properties[keys[i]];
+            }
+
+            ChatThemeSetting.prototype.settingTimestampMs = null;
+            ChatThemeSetting.prototype.clearTheme = null;
+            ChatThemeSetting.prototype.colorSchemeId = null;
+            ChatThemeSetting.prototype.defaultWallpaper = null;
+            ChatThemeSetting.prototype.solidColor = null;
+            ChatThemeSetting.prototype.stockImage = null;
+            ChatThemeSetting.prototype.customImage = null;
+            ChatThemeSetting.prototype.animatedWallpaper = null;
+
+            let $oneOfFields;
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatThemeSetting.prototype, "_settingTimestampMs", {
+                get: $util.oneOfGetter($oneOfFields = ["settingTimestampMs"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatThemeSetting.prototype, "_clearTheme", {
+                get: $util.oneOfGetter($oneOfFields = ["clearTheme"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            // Virtual OneOf for proto3 optional field
+            Object.defineProperty(ChatThemeSetting.prototype, "_colorSchemeId", {
+                get: $util.oneOfGetter($oneOfFields = ["colorSchemeId"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            Object.defineProperty(ChatThemeSetting.prototype, "wallpaper", {
+                get: $util.oneOfGetter($oneOfFields = ["defaultWallpaper", "solidColor", "stockImage", "customImage", "animatedWallpaper"]),
+                set: $util.oneOfSetter($oneOfFields)
+            });
+
+            ChatThemeSetting.create = function create(properties) {
+                return new ChatThemeSetting(properties);
+            };
+
+            ChatThemeSetting.encode = function encode(message, writer) {
+                if (!writer)
+                    writer = $Writer.create();
+                if (message.settingTimestampMs != null && Object.hasOwnProperty.call(message, "settingTimestampMs"))
+                    writer.uint32(8).int64(message.settingTimestampMs);
+                if (message.clearTheme != null && Object.hasOwnProperty.call(message, "clearTheme"))
+                    writer.uint32(16).bool(message.clearTheme);
+                if (message.colorSchemeId != null && Object.hasOwnProperty.call(message, "colorSchemeId"))
+                    writer.uint32(26).string(message.colorSchemeId);
+                if (message.defaultWallpaper != null && Object.hasOwnProperty.call(message, "defaultWallpaper"))
+                    $root.proto.Message.ChatDefaultWallpaper.encode(message.defaultWallpaper, writer.uint32(82).fork()).ldelim();
+                if (message.solidColor != null && Object.hasOwnProperty.call(message, "solidColor"))
+                    $root.proto.Message.ChatSolidColorWallpaper.encode(message.solidColor, writer.uint32(90).fork()).ldelim();
+                if (message.stockImage != null && Object.hasOwnProperty.call(message, "stockImage"))
+                    $root.proto.Message.ChatStockImageWallpaper.encode(message.stockImage, writer.uint32(98).fork()).ldelim();
+                if (message.customImage != null && Object.hasOwnProperty.call(message, "customImage"))
+                    $root.proto.Message.ChatCustomImageWallpaper.encode(message.customImage, writer.uint32(106).fork()).ldelim();
+                if (message.animatedWallpaper != null && Object.hasOwnProperty.call(message, "animatedWallpaper"))
+                    $root.proto.Message.ChatAnimatedWallpaper.encode(message.animatedWallpaper, writer.uint32(114).fork()).ldelim();
+                return writer;
+            };
+
+            ChatThemeSetting.encodeDelimited = function encodeDelimited(message, writer) {
+                return this.encode(message, writer).ldelim();
+            };
+
+            ChatThemeSetting.decode = function decode(reader, length, error) {
+                if (!(reader instanceof $Reader))
+                    reader = $Reader.create(reader);
+                let end = length === undefined ? reader.len : reader.pos + length, message = new $root.proto.Message.ChatThemeSetting();
+                while (reader.pos < end) {
+                    let tag = reader.uint32();
+                    if (tag === error)
+                        break;
+                    switch (tag >>> 3) {
+                    case 1: {
+                            message.settingTimestampMs = reader.int64();
+                            break;
+                        }
+                    case 2: {
+                            message.clearTheme = reader.bool();
+                            break;
+                        }
+                    case 3: {
+                            message.colorSchemeId = reader.string();
+                            break;
+                        }
+                    case 10: {
+                            message.defaultWallpaper = $root.proto.Message.ChatDefaultWallpaper.decode(reader, reader.uint32());
+                            break;
+                        }
+                    case 11: {
+                            message.solidColor = $root.proto.Message.ChatSolidColorWallpaper.decode(reader, reader.uint32());
+                            break;
+                        }
+                    case 12: {
+                            message.stockImage = $root.proto.Message.ChatStockImageWallpaper.decode(reader, reader.uint32());
+                            break;
+                        }
+                    case 13: {
+                            message.customImage = $root.proto.Message.ChatCustomImageWallpaper.decode(reader, reader.uint32());
+                            break;
+                        }
+                    case 14: {
+                            message.animatedWallpaper = $root.proto.Message.ChatAnimatedWallpaper.decode(reader, reader.uint32());
+                            break;
+                        }
+                    default:
+                        reader.skipType(tag & 7);
+                        break;
+                    }
+                }
+                return message;
+            };
+
+            ChatThemeSetting.decodeDelimited = function decodeDelimited(reader) {
+                if (!(reader instanceof $Reader))
+                    reader = new $Reader(reader);
+                return this.decode(reader, reader.uint32());
+            };
+
+            ChatThemeSetting.verify = function verify(message) {
+                if (typeof message !== "object" || message === null)
+                    return "object expected";
+                let properties = {};
+                if (message.settingTimestampMs != null && message.hasOwnProperty("settingTimestampMs")) {
+                    properties._settingTimestampMs = 1;
+                    if (!$util.isInteger(message.settingTimestampMs) && !(message.settingTimestampMs && $util.isInteger(message.settingTimestampMs.low) && $util.isInteger(message.settingTimestampMs.high)))
+                        return "settingTimestampMs: integer|Long expected";
+                }
+                if (message.clearTheme != null && message.hasOwnProperty("clearTheme")) {
+                    properties._clearTheme = 1;
+                    if (typeof message.clearTheme !== "boolean")
+                        return "clearTheme: boolean expected";
+                }
+                if (message.colorSchemeId != null && message.hasOwnProperty("colorSchemeId")) {
+                    properties._colorSchemeId = 1;
+                    if (!$util.isString(message.colorSchemeId))
+                        return "colorSchemeId: string expected";
+                }
+                if (message.defaultWallpaper != null && message.hasOwnProperty("defaultWallpaper")) {
+                    properties.wallpaper = 1;
+                    {
+                        let error = $root.proto.Message.ChatDefaultWallpaper.verify(message.defaultWallpaper);
+                        if (error)
+                            return "defaultWallpaper." + error;
+                    }
+                }
+                if (message.solidColor != null && message.hasOwnProperty("solidColor")) {
+                    if (properties.wallpaper === 1)
+                        return "wallpaper: multiple values";
+                    properties.wallpaper = 1;
+                    {
+                        let error = $root.proto.Message.ChatSolidColorWallpaper.verify(message.solidColor);
+                        if (error)
+                            return "solidColor." + error;
+                    }
+                }
+                if (message.stockImage != null && message.hasOwnProperty("stockImage")) {
+                    if (properties.wallpaper === 1)
+                        return "wallpaper: multiple values";
+                    properties.wallpaper = 1;
+                    {
+                        let error = $root.proto.Message.ChatStockImageWallpaper.verify(message.stockImage);
+                        if (error)
+                            return "stockImage." + error;
+                    }
+                }
+                if (message.customImage != null && message.hasOwnProperty("customImage")) {
+                    if (properties.wallpaper === 1)
+                        return "wallpaper: multiple values";
+                    properties.wallpaper = 1;
+                    {
+                        let error = $root.proto.Message.ChatCustomImageWallpaper.verify(message.customImage);
+                        if (error)
+                            return "customImage." + error;
+                    }
+                }
+                if (message.animatedWallpaper != null && message.hasOwnProperty("animatedWallpaper")) {
+                    if (properties.wallpaper === 1)
+                        return "wallpaper: multiple values";
+                    properties.wallpaper = 1;
+                    {
+                        let error = $root.proto.Message.ChatAnimatedWallpaper.verify(message.animatedWallpaper);
+                        if (error)
+                            return "animatedWallpaper." + error;
+                    }
+                }
+                return null;
+            };
+
+            ChatThemeSetting.fromObject = function fromObject(object) {
+                if (object instanceof $root.proto.Message.ChatThemeSetting)
+                    return object;
+                let message = new $root.proto.Message.ChatThemeSetting();
+                if (object.settingTimestampMs != null)
+                    if ($util.Long)
+                        (message.settingTimestampMs = $util.Long.fromValue(object.settingTimestampMs)).unsigned = false;
+                    else if (typeof object.settingTimestampMs === "string")
+                        message.settingTimestampMs = parseInt(object.settingTimestampMs, 10);
+                    else if (typeof object.settingTimestampMs === "number")
+                        message.settingTimestampMs = object.settingTimestampMs;
+                    else if (typeof object.settingTimestampMs === "object")
+                        message.settingTimestampMs = new $util.LongBits(object.settingTimestampMs.low >>> 0, object.settingTimestampMs.high >>> 0).toNumber();
+                if (object.clearTheme != null)
+                    message.clearTheme = Boolean(object.clearTheme);
+                if (object.colorSchemeId != null)
+                    message.colorSchemeId = String(object.colorSchemeId);
+                if (object.defaultWallpaper != null) {
+                    if (typeof object.defaultWallpaper !== "object")
+                        throw TypeError(".proto.Message.ChatThemeSetting.defaultWallpaper: object expected");
+                    message.defaultWallpaper = $root.proto.Message.ChatDefaultWallpaper.fromObject(object.defaultWallpaper);
+                }
+                if (object.solidColor != null) {
+                    if (typeof object.solidColor !== "object")
+                        throw TypeError(".proto.Message.ChatThemeSetting.solidColor: object expected");
+                    message.solidColor = $root.proto.Message.ChatSolidColorWallpaper.fromObject(object.solidColor);
+                }
+                if (object.stockImage != null) {
+                    if (typeof object.stockImage !== "object")
+                        throw TypeError(".proto.Message.ChatThemeSetting.stockImage: object expected");
+                    message.stockImage = $root.proto.Message.ChatStockImageWallpaper.fromObject(object.stockImage);
+                }
+                if (object.customImage != null) {
+                    if (typeof object.customImage !== "object")
+                        throw TypeError(".proto.Message.ChatThemeSetting.customImage: object expected");
+                    message.customImage = $root.proto.Message.ChatCustomImageWallpaper.fromObject(object.customImage);
+                }
+                if (object.animatedWallpaper != null) {
+                    if (typeof object.animatedWallpaper !== "object")
+                        throw TypeError(".proto.Message.ChatThemeSetting.animatedWallpaper: object expected");
+                    message.animatedWallpaper = $root.proto.Message.ChatAnimatedWallpaper.fromObject(object.animatedWallpaper);
+                }
+                return message;
+            };
+
+            ChatThemeSetting.toObject = function toObject(message, options) {
+                if (!options)
+                    options = {};
+                let object = {};
+                if (message.settingTimestampMs != null && message.hasOwnProperty("settingTimestampMs")) {
+                    if (typeof message.settingTimestampMs === "number")
+                        object.settingTimestampMs = options.longs === String ? String(message.settingTimestampMs) : message.settingTimestampMs;
+                    else
+                        object.settingTimestampMs = options.longs === String ? $util.Long.prototype.toString.call(message.settingTimestampMs) : options.longs === Number ? new $util.LongBits(message.settingTimestampMs.low >>> 0, message.settingTimestampMs.high >>> 0).toNumber() : message.settingTimestampMs;
+                    if (options.oneofs)
+                        object._settingTimestampMs = "settingTimestampMs";
+                }
+                if (message.clearTheme != null && message.hasOwnProperty("clearTheme")) {
+                    object.clearTheme = message.clearTheme;
+                    if (options.oneofs)
+                        object._clearTheme = "clearTheme";
+                }
+                if (message.colorSchemeId != null && message.hasOwnProperty("colorSchemeId")) {
+                    object.colorSchemeId = message.colorSchemeId;
+                    if (options.oneofs)
+                        object._colorSchemeId = "colorSchemeId";
+                }
+                if (message.defaultWallpaper != null && message.hasOwnProperty("defaultWallpaper")) {
+                    object.defaultWallpaper = $root.proto.Message.ChatDefaultWallpaper.toObject(message.defaultWallpaper, options);
+                    if (options.oneofs)
+                        object.wallpaper = "defaultWallpaper";
+                }
+                if (message.solidColor != null && message.hasOwnProperty("solidColor")) {
+                    object.solidColor = $root.proto.Message.ChatSolidColorWallpaper.toObject(message.solidColor, options);
+                    if (options.oneofs)
+                        object.wallpaper = "solidColor";
+                }
+                if (message.stockImage != null && message.hasOwnProperty("stockImage")) {
+                    object.stockImage = $root.proto.Message.ChatStockImageWallpaper.toObject(message.stockImage, options);
+                    if (options.oneofs)
+                        object.wallpaper = "stockImage";
+                }
+                if (message.customImage != null && message.hasOwnProperty("customImage")) {
+                    object.customImage = $root.proto.Message.ChatCustomImageWallpaper.toObject(message.customImage, options);
+                    if (options.oneofs)
+                        object.wallpaper = "customImage";
+                }
+                if (message.animatedWallpaper != null && message.hasOwnProperty("animatedWallpaper")) {
+                    object.animatedWallpaper = $root.proto.Message.ChatAnimatedWallpaper.toObject(message.animatedWallpaper, options);
+                    if (options.oneofs)
+                        object.wallpaper = "animatedWallpaper";
+                }
+                return object;
+            };
+
+            ChatThemeSetting.prototype.toJSON = function toJSON() {
+                return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            };
+
+            ChatThemeSetting.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+                if (typeUrlPrefix === undefined) {
+                    typeUrlPrefix = "type.googleapis.com";
+                }
+                return typeUrlPrefix + "/proto.Message.ChatThemeSetting";
+            };
+
+            return ChatThemeSetting;
         })();
 
         Message.QuestionResponseMessage = (function() {
