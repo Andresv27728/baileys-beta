@@ -77,7 +77,6 @@ npm install yo-soy-yo-baileys pino qrcode-terminal
 import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason,
-  Browsers,
 } from "yo-soy-yo-baileys";
 import pino from "pino";
 import qrcode from "qrcode-terminal";
@@ -90,7 +89,7 @@ async function startBot() {
   const sock = makeWASocket({
     auth: state,
     logger,
-    browser: Browsers.ubuntu("Chrome"),
+    browser: ["Ubuntu", "Chrome", "22.04.4"],
     syncFullHistory: false,
   });
 
@@ -135,7 +134,7 @@ node index.js
 const sock = makeWASocket({
   auth: state,
   logger,
-  browser: Browsers.windows("Chrome"),
+  browser: ["Windows", "Chrome", "10.0.22631"],
 });
 
 sock.ev.on("connection.update", async ({ connection }) => {
@@ -2124,7 +2123,6 @@ import {
 
   // Connection
   DisconnectReason,
-  Browsers,
 
   // Types
   WASocket,
