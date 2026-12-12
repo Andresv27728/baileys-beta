@@ -29,9 +29,13 @@ export declare const WA_CERT_DETAILS: {
 };
 export declare const PROCESSABLE_HISTORY_TYPES: proto.HistorySync.HistorySyncType[];
 export declare const DEFAULT_CONNECTION_CONFIG: SocketConfig;
+export declare const BIZ_BOT_SUPPORT_PAYLOAD: string;
+export declare const DONATE_URL: string;
+export declare const LIBRARY_NAME: string;
 export declare const MEDIA_PATH_MAP: {
     [T in MediaType]?: string;
 };
+export declare const NEWSLETTER_MEDIA_PATH_MAP: Record<string, string>;
 export declare const MEDIA_HKDF_KEY_MAPPING: {
     audio: string;
     document: string;
@@ -46,6 +50,14 @@ export declare const MEDIA_HKDF_KEY_MAPPING: {
     'thumbnail-image': string;
     'thumbnail-video': string;
     'thumbnail-link': string;
+    'thumbnail-sticker-pack': string;
+    'sticker-pack': string;
+    'chat-wallpaper-image': string;
+    'group-history': string;
+    'ads-image': string;
+    'ads-video': string;
+    'music-artwork': string;
+    'maiba-file': string;
     'md-msg-hist': string;
     'md-app-state': string;
     'product-catalog-image': string;

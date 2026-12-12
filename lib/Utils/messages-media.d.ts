@@ -15,6 +15,8 @@ export declare const getRawMediaUploadData: (media: WAMediaUpload, mediaType: Me
 }>;
 /** generates all the keys required to encrypt/decrypt & sign a media message */
 export declare function getMediaKeys(buffer: Uint8Array | string | null | undefined, mediaType: MediaType): Promise<MediaDecryptionKeyInfo>;
+export declare const getImageProcessingLibrary: () => Promise<Record<string, any>>;
+export declare const extractVideoThumb: (path: string, time: string, size: { width: number; height?: number }) => Promise<Buffer>;
 export declare const extractImageThumb: (bufferOrFilePath: Readable | Buffer | string, width?: number) => Promise<{
     buffer: any;
     original: {
